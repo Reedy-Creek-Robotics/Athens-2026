@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 @TeleOp(name = "TeleOp Logan")
 public class TeleopLogan extends OpMode {
@@ -72,6 +73,9 @@ public class TeleopLogan extends OpMode {
         outtakewheel = hardwareMap.get(DcMotorEx.class, "outtake");
         outtakewheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         outtakewheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        outtakewheel.setPIDFCoefficients(
+                DcMotorEx.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(51, 0, 0, 11.703));
 
         rightIntake = hardwareMap.get(CRServo.class, "rightIntake");
         leftIntake = hardwareMap.get(CRServo.class, "leftIntake");
@@ -142,13 +146,13 @@ public class TeleopLogan extends OpMode {
 
         // Left bumper: decrease speed by 50
         if (gamepad1.left_bumper && !leftBumperWasPressed) {
-            outtakespeed -= 50;
+            outtakespeed -= 10;
         }
         leftBumperWasPressed = gamepad1.left_bumper;
 
         // Right bumper: increase speed by 50
         if (gamepad1.right_bumper && !rightBumperWasPressed) {
-            outtakespeed += 50;
+            outtakespeed += 10;
         }
         rightBumperWasPressed = gamepad1.right_bumper;
 
