@@ -7,7 +7,6 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 public class Bot {
     HardwareMap hardwareMap;
@@ -46,9 +45,6 @@ public class Bot {
         outtakewheel = hardwareMap.get(DcMotorEx.class, "outtake");
         outtakewheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         outtakewheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        outtakewheel.setPIDFCoefficients(
-                DcMotorEx.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(51, 0, 0, 11.703));
 
         rightIntake = hardwareMap.get(CRServo.class, "rightIntake");
         leftIntake = hardwareMap.get(CRServo.class, "leftIntake");

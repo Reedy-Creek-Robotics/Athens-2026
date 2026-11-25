@@ -11,13 +11,12 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
  * Flywheel PIDF tuner for a 6000 RPM, 1:1 motor (28 ticks/rev).
  *
  * Controls (gamepad1):
- *   Right Trigger - toggle flywheel on/off
- *   Y             - toggle between high and low target velocity
- *   Dpad Up/Down  - P up / down
- *   Dpad Right/Left - F up / down
- *   B             - cycle P step size
- *   A             - cycle F step size
- *   X (hold)      - run transfer
+ *   Y          - toggle between high and low target velocity
+ *   Dpad Up    - P up        Dpad Down  - P down
+ *   Dpad Right - F up        Dpad Left  - F down
+ *   B          - cycle P step size
+ *   A          - cycle F step size
+ *   X (hold)   - run intake + transfer
  */
 @TeleOp(name = "Flywheel Tuner", group = "Tuning")
 public class FlywheelTuner extends OpMode {
@@ -29,14 +28,14 @@ public class FlywheelTuner extends OpMode {
     static final double F_ESTIMATE = 32767.0 / MAX_TICKS_PER_SEC;           // ~11.70
 
     // ---- Targets (ticks/sec) ----
-    public double highVelocity = 1300;
+    // Low is set well below high so the Y toggle gives a clear step response.
+    // Change lowVelocity back to 1360 if you want two nearby shooting speeds.
+    public double highVelocity = 1380;
     public double lowVelocity = 900;
     public double curTargetVelocity = highVelocity;
 
-    boolean flywheelOn = false;
-
     // ---- PIDF ----
-    double P = 50;
+    double P = 170;
     double F = 11.643;
 
     double[] stepSizes = {10.0, 1.0, 0.1, 0.01, 0.001};
@@ -69,11 +68,6 @@ public class FlywheelTuner extends OpMode {
 
     @Override
     public void loop() {
-        // Toggle flywheel on/off
-        if (gamepad1.rightTriggerWasPressed()) {
-            flywheelOn = !flywheelOn;
-        }
-
         // Toggle target velocity
         if (gamepad1.yWasPressed()) {
             curTargetVelocity = (curTargetVelocity == highVelocity) ? lowVelocity : highVelocity;
@@ -111,8 +105,9 @@ public class FlywheelTuner extends OpMode {
             applyPIDF();
         }
 
-        // Transfer
+        // Intake / transfer
         if (gamepad1.x) {
+            intake.setPower(-1);
             transfer.setPower(1); // same physical direction as the old REVERSE + (-1)
         } else {
             intake.setPower(0);
@@ -121,14 +116,12 @@ public class FlywheelTuner extends OpMode {
 
         // Flywheel velocity (clamped to what the motor can actually do)
         double safeTarget = Math.min(curTargetVelocity, MAX_TICKS_PER_SEC);
-        double commanded = flywheelOn ? safeTarget : 0;
-        flywheel.setVelocity(commanded);
+        flywheel.setVelocity(safeTarget);
 
         double curVelocity = flywheel.getVelocity();
-        double error = commanded - curVelocity;
+        double error = safeTarget - curVelocity;
 
-        telemetry.addData("Flywheel", flywheelOn ? "ON" : "OFF");
-        telemetry.addData("Target Velocity", "%.1f", commanded);
+        telemetry.addData("Target Velocity", "%.1f", safeTarget);
         telemetry.addData("Current Velocity", "%.2f", curVelocity);
         telemetry.addData("Error", "%.2f", error);
         telemetry.addData("Current RPM", "%.0f", curVelocity / TICKS_PER_REV * 60.0);
@@ -142,7 +135,7 @@ public class FlywheelTuner extends OpMode {
 
     @Override
     public void stop() {
-        flywheel.setVelocity(0);
+        flywheel.setVelocity(0) ;
         intake.setPower(0);
         transfer.setPower(0);
     }
