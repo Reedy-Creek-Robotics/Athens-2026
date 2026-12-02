@@ -1,0 +1,64 @@
+package org.firstinspires.ftc.teamcode;
+
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.DcMotorController;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+
+import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
+
+public class TurretTest extends OpMode{
+    DcMotorEx turret, flywheel;
+
+
+    public enum RunType{
+        test,
+        turretpidf,
+        flywheelpidf
+    }
+
+    double[] intervals = {10,1,.1,.01,.001};
+
+    RunType curmode = RunType.test;
+    double tps = 1300;
+
+    boolean leftBumperWasPressed = false;
+    boolean rightBumperWasPressed = false;
+
+    @Override
+    public void init() {
+        turret = hardwareMap.get(DcMotorEx.class, "turret");
+        flywheel = hardwareMap.get(DcMotorEx.class, "outtake");
+        turret.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        flywheel.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+    }
+
+    @Override
+    public void init_loop() {
+        telemetry.addLine("Turrettest");
+    }
+
+    @Override
+    public void loop() {
+
+        turret.setPower(gamepad1.left_stick_x/10);
+
+        if (gamepad1.left_bumper && !leftBumperWasPressed) {
+            tps -= 10;
+        }
+        leftBumperWasPressed = gamepad1.left_bumper;
+
+        // Right bumper: increase speed by 50
+        if (gamepad1.right_bumper && !rightBumperWasPressed) {
+            tps += 10;
+        }
+        rightBumperWasPressed = gamepad1.right_bumper;
+        turret.setVelocity(tps);
+        flywheel.setVelocity(tps);
+        telemetry.addLine("flywheel velocity : "+ flywheel.getVelocity()+"ticks per second");
+        telemetry.addLine("turret position: " + turret.getCurrentPosition());
+        telemetry.addData("flywheel target",tps);
+        telemetry.addData("error", flywheel.getVelocity() - tps);
+        updateTelemetry(telemetry);
+
+    }
+}
