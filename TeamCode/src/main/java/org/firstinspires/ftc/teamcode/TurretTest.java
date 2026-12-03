@@ -33,6 +33,7 @@ public class TurretTest extends OpMode{
         turret.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         flywheel.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         flywheel.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
+        turret.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
     }
 
     @Override
@@ -69,10 +70,11 @@ public class TurretTest extends OpMode{
         }else {
             flywheel.setVelocity(0);
         }
-        telemetry.addLine("flywheel velocity : "+ flywheel.getVelocity()+"ticks per second");
         telemetry.addLine("turret position: " + turret.getCurrentPosition());
-        telemetry.addData("flywheel target",tps);
-        telemetry.addData("error", flywheel.getVelocity() - tps);
+        double actualVelocity = flywheel.getVelocity();
+        telemetry.addData("Flywheel Actual", actualVelocity);
+        telemetry.addData("Flywheel Target", outtake_running ? tps : 0);
+        telemetry.addData("Error", outtake_running ? tps - actualVelocity : 0);
         updateTelemetry(telemetry);
 
     }
