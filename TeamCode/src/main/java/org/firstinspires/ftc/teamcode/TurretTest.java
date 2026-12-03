@@ -15,6 +15,8 @@ public class TurretTest extends OpMode{
         turretpidf,
         flywheelpidf
     }
+    boolean yWasPressed = false;
+    boolean outtake_running = false;
 
     double[] intervals = {10,1,.1,.01,.001};
 
@@ -30,6 +32,7 @@ public class TurretTest extends OpMode{
         flywheel = hardwareMap.get(DcMotorEx.class, "outtake");
         turret.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         flywheel.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        flywheel.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
     }
 
     @Override
@@ -52,8 +55,20 @@ public class TurretTest extends OpMode{
             tps += 10;
         }
         rightBumperWasPressed = gamepad1.right_bumper;
-        turret.setVelocity(tps);
-        flywheel.setVelocity(tps);
+
+        if (gamepad1.y && !yWasPressed) {
+            outtake_running = !outtake_running;
+        }
+        yWasPressed = gamepad1.y;
+
+
+
+
+        if (outtake_running) {
+            flywheel.setVelocity(tps);
+        }else {
+            flywheel.setVelocity(0);
+        }
         telemetry.addLine("flywheel velocity : "+ flywheel.getVelocity()+"ticks per second");
         telemetry.addLine("turret position: " + turret.getCurrentPosition());
         telemetry.addData("flywheel target",tps);
