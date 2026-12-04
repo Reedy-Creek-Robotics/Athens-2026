@@ -36,7 +36,7 @@ public class FlywheelTuner extends OpMode {
 
     // ---- PIDF ----
     double P = 170;
-    double F = 11.643;
+    double F = 11.743;
 
     double[] stepSizes = {10.0, 1.0, 0.1, 0.01, 0.001};
     int pStepIndex = 1;
