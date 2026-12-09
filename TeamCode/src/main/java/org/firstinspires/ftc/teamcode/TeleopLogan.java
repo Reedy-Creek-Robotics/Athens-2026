@@ -147,13 +147,13 @@ public class TeleopLogan extends OpMode {
 
         // Left bumper: decrease speed by 50
         if (gamepad1.left_bumper && !leftBumperWasPressed) {
-            outtakespeed -= 50;
+            outtakespeed -= 10;
         }
         leftBumperWasPressed = gamepad1.left_bumper;
 
         // Right bumper: increase speed by 50
         if (gamepad1.right_bumper && !rightBumperWasPressed) {
-            outtakespeed += 50;
+            outtakespeed += 10;
         }
         rightBumperWasPressed = gamepad1.right_bumper;
 
