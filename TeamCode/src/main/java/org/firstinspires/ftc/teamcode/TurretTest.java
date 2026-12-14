@@ -25,7 +25,7 @@ public class TurretTest extends OpMode{
     double[] intervals = {10,1,.1,.01,.001};
 
     RunType curmode = RunType.test;
-    double tps = 1300;
+    double tps = 1400;
 
     boolean leftBumperWasPressed = false;
     boolean rightBumperWasPressed = false;
@@ -54,13 +54,13 @@ public class TurretTest extends OpMode{
         turret.setPower(gamepad1.left_stick_x/2);
 
         if (gamepad1.left_bumper && !leftBumperWasPressed) {
-            tps -= 10;
+            tps -= 50;
         }
         leftBumperWasPressed = gamepad1.left_bumper;
 
         // Right bumper: increase speed by 50
         if (gamepad1.right_bumper && !rightBumperWasPressed) {
-            tps += 10;
+            tps += 50;
         }
         rightBumperWasPressed = gamepad1.right_bumper;
 

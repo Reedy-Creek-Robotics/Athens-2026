@@ -20,6 +20,7 @@ public class Turret {
     public Turret(HardwareMap hardwareMap){
         turret = hardwareMap.get(DcMotorEx.class, "turret");
         turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        turret.setTargetPosition(0);
         turret.setMode(DcMotorEx.RunMode.RUN_TO_POSITION);
         init_position = turret.getCurrentPosition();
         current_position = turret.getCurrentPosition()/TicksPerDegree;//in degrees (we dont like radians)
@@ -41,6 +42,9 @@ public class Turret {
             finaltarget-=360;
         }
         turret.setTargetPosition((int) Degrees2Ticks(finaltarget));
+        turret.setMotorEnable();
+        turret.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+
     }
 
 
@@ -76,5 +80,6 @@ public class Turret {
      */
     public void update(){
         current_position = turret.getCurrentPosition()/TicksPerDegree;
+        turret.setPower(.7);
     }
 }
