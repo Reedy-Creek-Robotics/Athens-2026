@@ -11,6 +11,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 @TeleOp(name = "outtake IVy")
 public class outtakeTest extends OpMode {
@@ -28,6 +30,8 @@ public class outtakeTest extends OpMode {
         intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+
+        flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(92, 0, 0, 11.643));
         Scheduler.reset();
 
     }
@@ -64,11 +68,13 @@ public class outtakeTest extends OpMode {
 
 
     public Command runTransfer(int tpm){
+        ElapsedTime elapsedTime = new ElapsedTime();
         return
                 Command.build()
                         .setStart(()->{ transfer.setPower(1);
-                        intake.setPower(1);})
-                        .setDone(()->flywheel.getVelocity()-tpm<-100)
+                        intake.setPower(1);
+                        })
+                        .setDone(()->Math.abs(flywheel.getVelocity()-tpm)<20)
                         .setEnd((endCondition)->transfer.setPower(0))
                         .requiring(transfer,flywheel);
 
