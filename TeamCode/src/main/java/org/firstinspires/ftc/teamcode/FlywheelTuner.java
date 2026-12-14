@@ -104,6 +104,12 @@ public class FlywheelTuner extends OpMode {
         if (pidfChanged) {
             applyPIDF();
         }
+        if (gamepad1.leftBumperWasPressed()){
+            curTargetVelocity-=20;
+        }
+        if(gamepad1.rightBumperWasPressed()){
+            curTargetVelocity+=20;
+        }
 
         // Intake / transfer
         if (gamepad1.x) {

@@ -6,7 +6,9 @@ import android.annotation.SuppressLint;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -20,65 +22,47 @@ import java.util.List;
 
 @TeleOp(name = "Red Turret Tracking Test")
 public class RedTurretTrackingTest extends OpMode {
-    Turret turret;
-    DcMotorEx flywheel;
+    final double TicksPerDegree = 59147.0 / 14400.0;
+
 
     private AprilTagProcessor aprilTag;
 
     private VisionPortal visionPortal;
-    AprilTagClusterDetection targetCluster;
+    AprilTagClusterDetection targetCluster = null;
 
     double tps = 1300;
 
-    boolean outtake_running = false;
-    private boolean leftBumperWasPressed=false;
-    private boolean rightBumperWasPressed=false;
-    private boolean yWasPressed=false;
+    DcMotorEx flywheel,turret;
+
+
 
 
     @Override
     public void init() {
-        turret = new Turret(hardwareMap);
+       initAprilTag();
+       initHardware();
+
+    }
+
+    private void initHardware() {
+        turret = hardwareMap.get(DcMotorEx.class, "turret");
+        turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        turret.setTargetPosition(0);
+        turret.setMode(DcMotorEx.RunMode.RUN_TO_POSITION);
+        turret.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         flywheel = hardwareMap.get(DcMotorEx.class, "outtake");
-        initAprilTag();
+        flywheel.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        flywheel.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
+        flywheel.setDirection(DcMotorSimple.Direction.REVERSE);
+
     }
 
     @Override
     public void loop() {
-        turret.update();
-        turret.moveDegrees(anglechange());
+        double curBearingTicks = bearing()*TicksPerDegree;
+        if(curBearingTicks>180*TicksPerDegree){
+            curBearingTicks-=360*TicksPerDegree;
 
-
-        telemetry.addData("turret position", turret.current_position);
-        telemetry.addData("turret target", targetCluster.metadata.shortName);
-        telemetry.addData("target distance (across ground)",targetCluster.ftcPose.range);
-        telemetry.addData("target distance (lense-goal 3d)", targetCluster.ftcPose.elevation);
-
-
-        telemetry.addData("turret velocity", tps);
-        if (gamepad1.left_bumper && !leftBumperWasPressed) {
-            tps -= 10;
-        }
-        leftBumperWasPressed = gamepad1.left_bumper;
-
-        // Right bumper: increase speed by 50
-        if (gamepad1.right_bumper && !rightBumperWasPressed) {
-            tps += 10;
-        }
-        rightBumperWasPressed = gamepad1.right_bumper;
-
-        if (gamepad1.y && !yWasPressed) {
-            outtake_running = !outtake_running;
-        }
-        yWasPressed = gamepad1.y;
-
-
-
-
-        if (outtake_running) {
-            flywheel.setVelocity(tps);
-        }else {
-            flywheel.setVelocity(0);
         }
 
 
@@ -151,7 +135,7 @@ public class RedTurretTrackingTest extends OpMode {
 
 
     @SuppressLint("DefaultLocale")
-    private double anglechange(){
+    private double bearing(){
         List<AprilTagDetection> currentDetections = aprilTag.getDetections();
         telemetry.addData("# AprilTags Detected", currentDetections.size());
 
@@ -165,6 +149,12 @@ public class RedTurretTrackingTest extends OpMode {
 
             }
         }
-        return targetCluster.ftcPose.bearing;
+        if (targetCluster != null) {
+            return targetCluster.ftcPose.bearing;
+        }
+        else{
+            return 0;
+        }
+
     }
 }
