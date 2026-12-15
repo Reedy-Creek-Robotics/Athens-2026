@@ -83,7 +83,7 @@ public class TeleopLogan extends OpMode {
 
         outtakewheel.setPIDFCoefficients(
                 DcMotorEx.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(51, 0, 0, 11.703));
+                new PIDFCoefficients(49, 0, 0, 11.703));
     }
 
     @Override
