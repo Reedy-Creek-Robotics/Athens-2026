@@ -18,14 +18,14 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 public class outtakeTest extends OpMode {
     DcMotorEx flywheel;
     DcMotor intake;
-    CRServo transfer;
+    DcMotor transfer;
     @Override
     public void init() {
         flywheel = hardwareMap.get(DcMotorEx.class, "outtake");
         flywheel.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         flywheel.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        transfer = hardwareMap.get(CRServo.class, "transfer");
+        transfer = hardwareMap.get(DcMotor.class, "transfer");
         intake = hardwareMap.get(DcMotor.class, "intake");
         intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -79,8 +79,6 @@ public class outtakeTest extends OpMode {
                         .requiring(transfer,flywheel);
 
     }
-
-
 
 
 }

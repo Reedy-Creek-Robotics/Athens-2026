@@ -1,5 +1,11 @@
 package org.firstinspires.ftc.teamcode;
 
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.groups.Groups.repeat;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -7,12 +13,15 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 @TeleOp(name = "TeleOpV2 Logan")
 public class TeleopV2 extends OpMode {
 
     // Drive motors
-    private DcMotor rfDrive, lfDrive, rbdrive, lbdrive;
+    private DcMotor rfDrive, lfDrive, rbdrive, lbdrive, transfer;
+
+    private DcMotorEx turret,flywheel;
 
     private int intakeMode = 0;
     private int transferMode = 0;
@@ -27,11 +36,16 @@ public class TeleopV2 extends OpMode {
     private boolean leftBumperWasPressed = false;
     private boolean rightBumperWasPressed = false;
 
+    private boolean xwaspressed = false;
+
+    private double tps = 1400;
+
     @Override
     public void init() {
         initHardware();
         telemetry.addLine("TeleOp initialized");
         telemetry.update();
+        Scheduler.reset();
 
     }
 
@@ -53,13 +67,64 @@ public class TeleopV2 extends OpMode {
         lbdrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rbdrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+        transfer = hardwareMap.get(DcMotor.class, "transfer");
+        transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        transfer.setDirection(DcMotorSimple.Direction.REVERSE);
+
+
+        turret = hardwareMap.get(DcMotorEx.class, "turret");
+        flywheel = hardwareMap.get(DcMotorEx.class, "outtake");
+        turret.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        flywheel.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        flywheel.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
+        turret.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        turret.setDirection(DcMotorSimple.Direction.REVERSE);
+        flywheel.setDirection(DcMotorSimple.Direction.REVERSE);;
     }
 
     @Override
     public void loop() {
         manageDriving();
+        manageTransfer();
+        manageOuttake();
         manageEmergencyStop();
         manageTelemetry();
+
+        Scheduler.execute();
+        updateTelemetry(telemetry);
+
+
+    }
+
+    private void manageOuttake() {
+        turret.setPower(gamepad2.left_stick_x/2);
+
+
+        if (gamepad1.left_bumper && !leftBumperWasPressed) {
+            tps -= 50;
+        }
+        leftBumperWasPressed = gamepad1.left_bumper;
+
+        // Right bumper: increase speed by 50
+        if (gamepad1.right_bumper && !rightBumperWasPressed) {
+            tps += 50;
+        }
+        rightBumperWasPressed = gamepad1.right_bumper;
+
+        if (gamepad1.y && !yWasPressed) {
+            schedule(shoot((int) tps));
+        }
+
+
+
+
+
+        telemetry.addLine("turret position: " + turret.getCurrentPosition());
+        double actualVelocity = flywheel.getVelocity();
+        telemetry.addData("Flywheel Actual", actualVelocity);
+        telemetry.addData("Flywheel Target", outtake_running ? tps : 0);
+        telemetry.addData("Error", outtake_running ? tps - actualVelocity : 0);
     }
 
     private void manageDriving() {
@@ -113,12 +178,59 @@ public class TeleopV2 extends OpMode {
         telemetry.update();
     }
 
+
+
     @Override
     public void stop() {
         lfDrive.setPower(0);
         rfDrive.setPower(0);
         lbdrive.setPower(0);
         rbdrive.setPower(0);
+    }
+
+
+    private void manageTransfer(){
+        if(gamepad1.x){
+            xwaspressed = !xwaspressed;
+        }
+        if (xwaspressed) {
+            transfer.setPower(1);
+        } else {
+            transfer.setPower(0);
+        }
+    }
+
+
+
+    public Command shoot(int tpm){
+        return
+                sequential(
+                        repeat(sequential(
+                                runOuttakeWheel(tpm),
+                                runTransfer(tpm)
+                        ),3),
+                        runOuttakeWheel(0));
+
+    }
+
+    public Command runOuttakeWheel(int speed){
+        return Command.build()
+                .setStart(()->
+                        flywheel.setVelocity(speed)
+                )
+                .setDone(()->Math.abs(flywheel.getVelocity()-speed) < 20)
+                .requiring(flywheel);
+    }
+
+
+    public Command runTransfer(int tpm){
+        ElapsedTime elapsedTime = new ElapsedTime();
+        return
+                Command.build()
+                        .setStart(()->{ transfer.setPower(1);})
+                        .setDone(()->Math.abs(flywheel.getVelocity()-tpm)<20)
+                        .setEnd((endCondition)->transfer.setPower(0))
+                        .requiring(transfer,flywheel);
 
     }
 }
